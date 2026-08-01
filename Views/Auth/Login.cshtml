@@ -1,0 +1,31 @@
+@model PlaylistApp.Models.DTOs.LoginDto
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Log in";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <span class="logo-dot"></span>
+            iMusic
+        </div>
+        <h1>Log in</h1>
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <form asp-action="Login" method="post">
+            <div class="field-group">
+                <label asp-for="Username">Username</label>
+                <input asp-for="Username" autocomplete="username" />
+                <span asp-validation-for="Username" class="field-error"></span>
+            </div>
+            <div class="field-group">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" type="password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+            <button type="submit" class="auth-submit">Log in</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - iMusic</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-dot"></span>
+                iMusic
+            </div>
+
+            <nav class="sidebar-nav">
+                <a asp-controller="Playlist" asp-action="Index">Home</a>
+                <a asp-controller="Playlist" asp-action="Create">Create Playlist</a>
+            </nav>
+
+            <div class="sidebar-library">
+                <div class="library-header">
+                    <span>Your Library</span>
+                    <a asp-controller="Playlist" asp-action="Create" title="Create playlist">+</a>
+                </div>
+                <div class="library-list">
+                    @if (!MockDatabase.Playlists.Any())
+                    {
+                        <div class="library-empty">Nothing here yet.</div>
+                    }
+                    @foreach (var playlist in MockDatabase.Playlists)
+                    {
+                        <a class="library-item" asp-controller="Playlist" asp-action="Details" asp-route-id="@playlist.Id">
+                            <span class="library-item-title">@playlist.Title</span>
+                            <span class="library-item-sub">@playlist.Videos.Count track@(playlist.Videos.Count == 1 ? "" : "s")</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div class="profile-chip">
+                    <img src="~/images/akane.jpg" alt="Akane" />
+                    <span class="profile-name">Akane</span>
+                    <a class="logout-link" asp-controller="Auth" asp-action="Logout">Log out</a>
+                </div>
+            </header>
+
+            <main class="content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>

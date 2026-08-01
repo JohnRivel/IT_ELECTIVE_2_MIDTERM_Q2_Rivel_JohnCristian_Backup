@@ -1,0 +1,58 @@
+@model PlaylistApp.Models.DTOs.CreatePlaylistDto
+@{
+    ViewData["Title"] = "Create Playlist";
+}
+
+<div class="form-shell">
+    <div class="form-shell-header">
+        <h1>Create Playlist</h1>
+        <a asp-action="Index" class="pill-btn-outline">Cancel</a>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <form method="post">
+        <div class="field-group">
+            <label asp-for="Title">Playlist Title</label>
+            <input asp-for="Title" placeholder="e.g. OPM Chill Hits" />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="form-section-title">Tracks</div>
+
+        @for (int i = 0; i < Model.Videos.Count; i++)
+        {
+            <div class="track-edit-row">
+                <div class="track-edit-row-head">
+                    <span class="track-badge">Track @(i + 1)</span>
+                    @if (Model.Videos.Count > 1)
+                    {
+                        <button type="submit"
+                                asp-action="RemoveVideoRow"
+                                asp-route-index="@i"
+                                formnovalidate
+                                class="remove-btn">
+                            Remove
+                        </button>
+                    }
+                </div>
+                <input name="Videos[@i].TrackName"
+                       value="@Model.Videos[i].TrackName"
+                       placeholder="Track Name (required)" />
+                <span class="field-error">@ViewData.ModelState[$"Videos[{i}].TrackName"]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+                <input name="Videos[@i].YouTubeUrl"
+                       value="@Model.Videos[i].YouTubeUrl"
+                       placeholder="YouTube URL" />
+                <span class="field-error">@ViewData.ModelState[$"Videos[{i}].YouTubeUrl"]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </div>
+        }
+
+        <button type="submit" asp-action="AddVideoRow" formnovalidate class="add-track-btn">
+            + Add Another Track
+        </button>
+
+        <button type="submit" asp-action="Save" class="save-btn">
+            Save Playlist
+        </button>
+    </form>
+</div>

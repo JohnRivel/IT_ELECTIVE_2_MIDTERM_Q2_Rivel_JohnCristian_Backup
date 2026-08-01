@@ -1,0 +1,54 @@
+@model List<PlaylistApp.Models.Entities.Playlist>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="page-heading">
+    <h1>Good to see you, @ViewBag.Username</h1>
+</div>
+
+<div class="section-title">
+    <h2>Your Playlists</h2>
+    <a asp-action="Create" class="pill-btn">+ New Playlist</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">No playlists yet — create your first one.</div>
+}
+else
+{
+    <div class="card-grid">
+        @foreach (var playlist in Model)
+        {
+            var cover = playlist.Videos
+                .Select(v => YouTubeHelper.GetThumbnailUrl(v.YouTubeUrl))
+                .FirstOrDefault(u => u != null);
+
+            <div class="playlist-card">
+                <a class="playlist-card-link" asp-action="Details" asp-route-id="@playlist.Id">
+                    <div class="card-cover">
+                        @if (cover != null)
+                        {
+                            <img src="@cover" alt="@playlist.Title" />
+                        }
+                        else
+                        {
+                            <div class="cover-fallback">@playlist.Title.Substring(0, 1).ToUpper()</div>
+                        }
+                        <div class="play-overlay">&#9658;</div>
+                    </div>
+                    <div class="card-title">@playlist.Title</div>
+                    <div class="card-sub">@playlist.Videos.Count track@(playlist.Videos.Count == 1 ? "" : "s") &middot; @playlist.CreatorName</div>
+                </a>
+                <form method="post"
+                      asp-action="DeletePlaylist"
+                      class="confirm-delete-form card-delete-form"
+                      data-confirm-message="Delete the playlist &quot;@playlist.Title&quot;? This cannot be undone.">
+                    <input type="hidden" name="id" value="@playlist.Id" />
+                    <button type="submit" class="icon-btn icon-btn-danger card-delete-btn" title="Delete playlist">&#128465;</button>
+                </form>
+            </div>
+        }
+    </div>
+}

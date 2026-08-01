@@ -1,0 +1,118 @@
+@model PlaylistApp.Models.Entities.Playlist
+@{
+    ViewData["Title"] = Model.Title;
+    var headerCover = Model.Videos
+        .Select(v => YouTubeHelper.GetThumbnailUrl(v.YouTubeUrl))
+        .FirstOrDefault(u => u != null);
+}
+
+<div class="playlist-header">
+    <div class="playlist-cover-lg">
+        @if (headerCover != null)
+        {
+            <img src="@headerCover" alt="@Model.Title" />
+        }
+        else
+        {
+            <div class="cover-fallback-lg">@Model.Title.Substring(0, 1).ToUpper()</div>
+        }
+    </div>
+    <div class="playlist-header-info">
+        <span class="eyebrow">Playlist</span>
+        <h1>@Model.Title</h1>
+        <p class="playlist-meta">@Model.CreatorName &middot; @Model.Videos.Count track@(Model.Videos.Count == 1 ? "" : "s")</p>
+    </div>
+    <form method="post"
+          asp-action="DeletePlaylist"
+          class="confirm-delete-form playlist-delete-form"
+          data-confirm-message="Delete the playlist &quot;@Model.Title&quot;? This cannot be undone.">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="pill-btn-outline pill-btn-danger">Delete Playlist</button>
+    </form>
+</div>
+
+<div class="details-layout">
+    <div class="track-list">
+        <div class="track-list-head">
+            <span>#</span>
+            <span>Title</span>
+            <span>Source</span>
+            <span></span>
+        </div>
+
+        @if (!Model.Videos.Any())
+        {
+            <div class="empty-state">No tracks yet. Add some from the playlist editor.</div>
+        }
+
+        @for (int i = 0; i < Model.Videos.Count; i++)
+        {
+            var video = Model.Videos[i];
+            var videoId = YouTubeHelper.GetVideoId(video.YouTubeUrl);
+            var thumb = YouTubeHelper.GetThumbnailUrl(video.YouTubeUrl);
+            var trackName = string.IsNullOrWhiteSpace(video.TrackName) ? "Untitled Track" : video.TrackName;
+
+            <div class="track-row" data-video-id="@videoId" data-title="@trackName" onclick="playTrack(this)">
+                <span class="track-index">
+                    <span class="track-number">@(i + 1)</span>
+                    <span class="track-play-icon">&#9658;</span>
+                </span>
+                <span class="track-title-cell">
+                    @if (thumb != null)
+                    {
+                        <img src="@thumb" class="track-thumb" alt="" />
+                    }
+                    else
+                    {
+                        <div class="track-thumb track-thumb-fallback"></div>
+                    }
+                    <span class="track-name">@trackName</span>
+                </span>
+                <span class="track-link-cell">
+                    @if (videoId == null)
+                    {
+                        <a href="@video.YouTubeUrl" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open link</a>
+                    }
+                    else
+                    {
+                        <span>YouTube</span>
+                    }
+                </span>
+                <span class="track-actions">
+                    <a class="icon-btn"
+                       asp-action="EditVideo"
+                       asp-route-playlistId="@Model.Id"
+                       asp-route-index="@i"
+                       onclick="event.stopPropagation()"
+                       title="Edit track">&#9998;</a>
+                    <form method="post"
+                          asp-action="DeleteVideo"
+                          class="inline-form confirm-delete-form"
+                          data-confirm-message="Delete &quot;@trackName&quot; from this playlist?"
+                          onclick="event.stopPropagation()">
+                        <input type="hidden" name="playlistId" value="@Model.Id" />
+                        <input type="hidden" name="index" value="@i" />
+                        <button type="submit" class="icon-btn icon-btn-danger" title="Delete track">&#128465;</button>
+                    </form>
+                </span>
+            </div>
+        }
+    </div>
+
+    <aside class="now-playing-panel">
+        <div class="now-playing-panel-header">Now Playing</div>
+
+        <div class="now-playing-empty" id="now-playing-empty">
+            <div class="now-playing-empty-art"></div>
+            <p>Select a track to start playing.</p>
+        </div>
+
+        <div class="now-playing-content" id="now-playing-content">
+            <div class="now-playing-video" id="now-playing-video"></div>
+            <div class="now-playing-track-title" id="now-playing-track-title"></div>
+            <div class="now-playing-track-sub">@Model.Title</div>
+        </div>
+    </aside>
+</div>
+
+<script src="~/js/player.js"></script>

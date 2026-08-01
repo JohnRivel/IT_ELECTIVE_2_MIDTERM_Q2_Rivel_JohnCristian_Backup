@@ -1,0 +1,34 @@
+@model PlaylistApp.Models.DTOs.EditVideoDto
+@{
+    ViewData["Title"] = "Edit Track";
+}
+
+<div class="form-shell form-shell-narrow">
+    <div class="form-shell-header">
+        <h1>Edit Track</h1>
+        <a asp-action="Details" asp-route-id="@Model.PlaylistId" class="pill-btn-outline">Cancel</a>
+    </div>
+
+    <p class="playlist-meta form-shell-sub">In @ViewBag.PlaylistTitle</p>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <form method="post" asp-action="EditVideo">
+        <input type="hidden" asp-for="PlaylistId" />
+        <input type="hidden" asp-for="Index" />
+
+        <div class="field-group">
+            <label asp-for="TrackName">Track Name</label>
+            <input asp-for="TrackName" placeholder="Track Name (required)" />
+            <span asp-validation-for="TrackName" class="field-error"></span>
+        </div>
+
+        <div class="field-group">
+            <label asp-for="YouTubeUrl">YouTube URL</label>
+            <input asp-for="YouTubeUrl" placeholder="https://youtu.be/..." />
+            <span asp-validation-for="YouTubeUrl" class="field-error"></span>
+        </div>
+
+        <button type="submit" class="save-btn">Save Changes</button>
+    </form>
+</div>
